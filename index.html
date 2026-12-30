@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clip Finder</title>
+<meta name="theme-color" content="#eceff2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12171d" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <button type="button" id="back" hidden>Back</button>
+  <h1 id="brand"><span class="mark" aria-hidden="true"></span>Clip Finder</h1>
+  <button type="button" id="open-settings">Settings</button>
+</header>
+
+<div id="error" class="error" role="alert" hidden></div>
+
+<main id="setup">
+  <div class="intro">
+    <h2>Long video in, short clips out</h2>
+    <p>Your video stays on this phone. Only the words go to the AI.</p>
+    <button type="button" id="example">Try the example</button>
+  </div>
+  <form id="form" novalidate>
+    <section>
+      <h3>Video</h3>
+      <label class="pick">
+        <input type="file" id="video" accept="video/*,audio/*,.mkv,.mov,.m4a">
+        <span id="video-name">Choose a video</span>
+      </label>
+    </section>
+    <section>
+      <h3><label for="transcript">Transcript</label></h3>
+      <button type="button" id="transcribe" disabled>Write it from my video</button>
+      <textarea id="transcript" spellcheck="false" autocapitalize="off" placeholder="Or paste one with times, like:&#10;0:00 Welcome back&#10;0:07 Thanks for having me"></textarea>
+      <div class="split">
+        <p class="note" id="transcript-note" aria-live="polite"></p>
+        <label class="link">Open a file<input type="file" id="open-text" accept=".srt,.vtt,.sbv,.txt,text/plain"></label>
+      </div>
+    </section>
+    <section>
+      <h3>Clips</h3>
+      <div class="pair">
+        <label>How many
+          <select id="count"><option>3</option><option selected>5</option><option>10</option><option>15</option></select>
+        </label>
+        <label>Length
+          <select id="length">
+            <option value="15-30">15 to 30 sec</option>
+            <option value="25-60" selected>25 to 60 sec</option>
+            <option value="60-90">60 to 90 sec</option>
+          </select>
+        </label>
+      </div>
+      <label>About the show (optional)
+        <input type="text" id="notes" maxlength="500" placeholder="Who it's for, what they care about">
+      </label>
+    </section>
+  </form>
+  <footer><a href="licenses.txt">Open-source licenses</a></footer>
+</main>
+
+<main id="output" hidden>
+  <div id="stage" class="stage" hidden>
+    <div class="frame"><video id="player" controls playsinline preload="metadata"></video><div id="crop" aria-hidden="true"></div></div>
+  </div>
+  <div id="timeline" class="timeline"></div>
+  <div id="shape-row" class="pair" hidden>
+    <label>Shape
+      <select id="shape">
+        <option value="vertical">Vertical 9:16</option>
+        <option value="original">Same as the video</option>
+      </select>
+    </label>
+    <label>Text on the video
+      <select id="overlay">
+        <option value="all">Title and captions</option>
+        <option value="captions">Captions only</option>
+        <option value="none">None</option>
+      </select>
+    </label>
+    <label id="position-label" class="wide">Move the frame
+      <input type="range" id="position" min="0" max="100" value="50">
+    </label>
+  </div>
+  <p class="note" id="run-note"></p>
+  <ol id="clips" class="clips"></ol>
+  <button type="button" id="csv">Save the list as a spreadsheet</button>
+</main>
+
+<div class="bar">
+  <div id="status" role="status" hidden>
+    <div><span id="status-text"></span><progress id="status-bar" max="1"></progress></div>
+    <button type="button" id="cancel">Cancel</button>
+  </div>
+  <button type="submit" form="form" class="primary" id="find">Find clips</button>
+  <button type="button" class="primary" id="make-all" hidden>Make all clips</button>
+</div>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <form method="dialog">
+    <h2 id="settings-title">Settings</h2>
+    <p id="key-needed" class="error" hidden>Add your Anthropic API key, then tap Find clips again.</p>
+    <label>Anthropic API key
+      <input type="password" id="key" autocomplete="off" placeholder="sk-ant-...">
+    </label>
+    <p class="note">Create one at <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a>. It's sent only to Anthropic.</p>
+    <label class="check"><input type="checkbox" id="remember"> Remember the key on this phone</label>
+    <label>AI model
+      <select id="model">
+        <option value="claude-opus-5-6" selected>Opus 5.6 (best picks)</option>
+        <option value="claude-sonnet-5-6">Sonnet 5.6 (half the price)</option>
+      </select>
+    </label>
+    <label>Speech model
+      <select id="speech">
+        <option value="whisper-base_timestamped" selected>Accurate (200 MB download)</option>
+        <option value="whisper-tiny_timestamped">Smaller, for older phones (120 MB)</option>
+      </select>
+    </label>
+    <button class="primary">Done</button>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

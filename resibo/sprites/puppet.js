@@ -17,7 +17,7 @@ function linear(x0,y0,x1,y1,stops){const g=c.createLinearGradient(x0,y0,x1,y1);s
 function volume(P,b,L){inside(P,()=>{const s=L.side;
   c.fillStyle=linear(s>0?b[0]:b[2],b[1],s>0?b[2]:b[0],b[1],[[0,`rgba(35,12,48,${.50*L.shade})`],[.45,'rgba(35,12,48,0)'],[1,'rgba(0,0,0,0)']]);c.fillRect(b[0]-60,b[1]-60,b[2]-b[0]+120,b[3]-b[1]+120);
   c.fillStyle=linear(0,b[1],0,b[3],[[0,'rgba(255,240,210,.10)'],[.5,'rgba(0,0,0,0)'],[1,'rgba(30,10,45,.30)']]);c.fillRect(b[0]-60,b[1]-60,b[2]-b[0]+120,b[3]-b[1]+120);
-  if(L.rim>0){c.save();c.globalAlpha=L.rim;c.filter='blur(6px)';c.lineWidth=30;const m=s>0?[(b[0]+b[2])/2,b[2]]:[(b[0]+b[2])/2,b[0]];const g=c.createLinearGradient(m[0],0,m[1],0);
+  if(L.rim>0){c.save();c.globalAlpha=L.rim;c.filter='blur(4px)';c.lineWidth=22;const m=s>0?[(b[0]+b[2])/2,b[2]]:[(b[0]+b[2])/2,b[0]];const g=c.createLinearGradient(m[0],0,m[1],0);
     g.addColorStop(0,'rgba(255,215,160,0)');g.addColorStop(.55,'rgba(255,215,160,.25)');g.addColorStop(1,L.rimCol);c.strokeStyle=g;c.stroke(P);c.restore()}});}
 function limb(pts,w,L){const P=blob(pts,false);c.lineCap=c.lineJoin='round';c.strokeStyle=INK;c.lineWidth=w+10;c.stroke(P);c.strokeStyle=LIMB;c.lineWidth=w;c.stroke(P);
   c.save();c.translate(L.side*w*.24,-3);c.globalAlpha=.55+.35*L.rim;c.strokeStyle=L.rim>.2?L.rimCol:'#4a4468';c.lineWidth=w*.13;c.stroke(P);c.restore()}
@@ -117,7 +117,7 @@ berto:{skin:['#c98a58','#99552f'],
  headBack(L,S){this.hairBack(0,L,S);this.hairFront(0,L,S)}
 }};
 
-const DEF={yaw:.35,tilt:0,hx:0,hy:0,open:1,lookx:0,looky:0,brow:0,raise:0,mouth:{o:0,c:0},lean:0,breath:0,sway:0,handL:[500,1190],handR:[900,1190],bendL:1,bendR:-1,cross:false,legs:'stand',back:false,propL:null,propR:null,step:0};
+const DEF={yaw:.35,tilt:0,hx:0,hy:0,open:1,lookx:0,looky:0,brow:0,raise:0,mouth:{o:0,c:0},lean:0,breath:0,sway:0,handL:[518,1252],handR:[882,1252],bendL:1,bendR:-1,cross:false,legs:'stand',back:false,propL:null,propR:null,step:0};
 const LIGHT={side:1,shade:1,rim:0,rimCol:'#ffd9a0'};
 function drawPuppet(ctx,name,pose,light,scale){c=ctx;const C=CH[name],S=Object.assign({},DEF,pose),L=Object.assign({},LIGHT,light);S.mouth=Object.assign({o:0,c:0},S.mouth);
   c.setTransform(scale,0,0,scale,0,0);c.clearRect(0,0,1400,2050);c.save();c.translate(0,150);

@@ -51,7 +51,7 @@ def build(dusk):
     trim=mat('trim','#d8662f',.6,.3,kind='mottle',col2='#b04a20');frame=mat('frame','#231d22',.5,.4);dark=mat('dark','#2b272c',.6,.3);body=mat('acbody','#e7e2d4',.5,.4,kind='mottle',col2='#c9bfa8',s=5)
     wall=mat('wall','#cfc4b1',.9,.1,kind='stucco',col2='#8c7f70',bump=.3);cap=mat('cap','#b8ab97',.9,.1,kind='concrete',col2='#85796a')
     pave=mat('pave','#c2ab8c',.85,.2,kind='concrete',col2='#8f7a62',joint=.62,bump=.1);walk=mat('walk','#a89a88',.9,.15,kind='concrete',col2='#6f6358',joint=1.2,bump=.2);curb=mat('curb','#b5aa9b',.9,.1,kind='concrete',col2='#756a5f')
-    asph=mat('asph','#7d7068',.92,.2,kind='asphalt',col2='#5a4f4a',bump=.35);roof=mat('roof','#7a3b2c',.6,.3,kind='corr',col2='#4c231b',axis='X',bump=.4);roof2=mat('roof2','#3f7f78',.6,.3,kind='corr',col2='#71543c',axis='X',bump=.4)
+    asph=mat('asph','#ab937b',.92,.2,kind='asphalt',col2='#857160',bump=.35);roof=mat('roof','#7a3b2c',.6,.3,kind='corr',col2='#4c231b',axis='X',bump=.4);roof2=mat('roof2','#3f7f78',.6,.3,kind='corr',col2='#71543c',axis='X',bump=.4)
     door=mat('door','#6d3a22',.6,.3,kind='wood',col2='#42200f',axis='Z',bump=.15);wood=mat('polew','#6b5645',.9,.1,kind='wood',col2='#40322a',axis='Z',bump=.3);cab=mat('cable','#141217',.7,.2,static=False)
     # ground
     box(-24,24,-7.4,-1.35,-.3,-.12,asph);box(-24,24,-1.35,-1.2,-.3,.0,curb,bev=.02);box(-24,24,-1.2,.12,-.3,-.001,walk);box(-4.6,4.6,.12,3.4,-.3,0.02,pave);box(-24,-4.6,.12,4,-.3,0,walk);box(4.6,24,.12,4,-.3,0,walk);box(-24,24,-7.55,-7.4,-.3,0,curb,bev=.02);box(-24,24,-9,-7.55,-.3,-.001,walk)
@@ -125,6 +125,7 @@ def build(dusk):
     if dusk:
         lm=mat('strl','#ffd9a0',emit=14.,static=False);box(-2.4,-1.4,-7.95,-7.85,6.02,6.08,dark);box(-1.55,-1.15,-8.0,-7.8,5.95,6.03,lm)
 def belongings(leafs,cloth):
+    cloth=[mat('cs%d'%i,c,.95,.05) for i,c in enumerate(['#e4573d','#f3c246','#5fa7d8','#f4eee0'])]
     card=mat('card','#c08a52',.85,.15,kind='mottle',col2='#94622f',s=7);tape=mat('tape','#dcc08a',.4,.4);blue=mat('tub','#3b7fc0',.45,.4);white=mat('fanw','#ece8dc',.45,.4);dk=mat('fand','#39424c',.5,.3)
     def carton(x,y,z,w,d,h,r,open_=False):
         ps=[box(-w/2,w/2,-d/2,d/2,0,h,card,bev=.008),box(-.035,.035,-d/2-.003,d/2+.003,-.0,h+.003,tape)]
@@ -132,14 +133,14 @@ def belongings(leafs,cloth):
             for sx in(-1,1): f=box(-.12,.12,-d/2,d/2,-.004,.004,card);f.location=(sx*(w/2+.09),0,h+.04);f.rotation_euler=(0,sx*.55,0);ps.append(f)
             for i in range(4): ps.append(box(-w/2+.05+i*w*.22,-w/2+.05+i*w*.22+w*.2,-d*.36,d*.36,h-.02,h+.05+(i%3)*.05,cloth[i],bev=.03))
         o=join(ps,'carton');o.location=(x,y,z);o.rotation_euler=(0,0,r);return o
-    carton(1.95,-.72,0,.62,.46,.44,.18);carton(1.90,-.70,.44,.50,.40,.34,-.22,True);carton(1.28,-.98,0,.46,.36,.32,.5);carton(-1.42,-.95,0,.60,.48,.42,-.25,True);carton(-2.0,-1.0,0,.44,.38,.34,.3)
+    carton(1.35,-.62,0,.62,.46,.44,.18);carton(1.32,-.60,.44,.50,.40,.34,-.22,True);carton(.86,-1.0,0,.44,.34,.30,.5);carton(-.92,-.88,0,.56,.44,.40,-.25,True);carton(-1.55,-.95,0,.44,.38,.34,.3)
     # electric fan
-    x,y=2.62,-.95;cyl((x,y,.03),.19,.05,dk,seg=24);cyl((x,y,.42),.022,.76,white);cyl((x,y,.92),.06,.16,white,axis='Y')
+    x,y=1.98,-.92;cyl((x,y,.03),.19,.05,dk,seg=24);cyl((x,y,.42),.022,.76,white);cyl((x,y,.92),.06,.16,white,axis='Y')
     for k in(-.05,.05):
         for r in(.07,.13,.19,.24): tube([(x+math.cos(a*math.pi/14)*r,y-.08+k,.92+math.sin(a*math.pi/14)*r) for a in range(28)],.005,white,cyclic=True,res=1)
     for a in range(3): b=box(-.05,.05,-.004,.004,.04,.2,blue,bev=.003);b.location=(x,y-.08,.92);b.rotation_euler=(.3,a*2.094+.3,0)
     # rolled mat + basin
-    cyl((-2.55,-.98,.12),.12,.95,mat('banig','#d9b45b',.85,.1,kind='wood',col2='#b0432f',axis='X'),axis='X',seg=20);cyl((-1.40,-.92,.53),.17,.12,blue,r2=.24,seg=24)
+    cyl((-2.35,-.98,.12),.12,.95,mat('banig','#d9b45b',.85,.1,kind='wood',col2='#b0432f',axis='X'),axis='X',seg=20);cyl((-1.55,-.95,.40),.17,.12,blue,r2=.24,seg=24)
 def gate_leaf(side,m,frame):
     """leaf with its origin on the hinge (outer edge); side=-1 left"""
     ps=[];s=-side;W=1.42;f=.045

@@ -4,10 +4,10 @@ W,OUT=sys.argv[1:3];F=Film(W+'/vo/align.json');FT=os.path.join(os.path.dirname(o
 # captions ---------------------------------------------------------------
 CAP=[]
 for i,s,t,ch in LINES:
-    k=0;w=F.A[i]['words'];o=F.L[i];st=[]
+    k=0;w=F.A[i]['words'];o=F.L[i];st=[];cut=min([a/FPS for a,_ in F.shots.values() if a/FPS>F.e(i)-.12]+[1e9])
     for c in ch: n=len(c.split());st.append((c,o+w[k][1]));k+=n
     assert k==len(w),(i,k,len(w))
-    for j,(c,a) in enumerate(st): CAP.append((c,a-.04,min(st[j+1][1]-.04 if j+1<len(st) else F.e(i)+.22,a+2.6)))
+    for j,(c,a) in enumerate(st): CAP.append((c,a-.04,min(st[j+1][1]-.04 if j+1<len(st) else min(F.e(i)+.30,cut),a+2.6)))
 CAP=[(c,a,min(b,CAP[k+1][1]) if k+1<len(CAP) else b) for k,(c,a,b) in enumerate(CAP)]
 def layer(draw): im=Image.new('RGBA',(X,Y),(0,0,0,0));draw(ImageDraw.Draw(im));return np.asarray(im).astype('f4')/255
 _c={}
@@ -34,7 +34,7 @@ def over(img,l,cx,cy,sc=1,al=1):
     l=l[b0:b1,a0:a1]*al;r=img[y0+b0:y0+b1,x0+a0:x0+a1];r*=1-l[...,3:];r+=l[...,:3]
 def pre(l): l=l.copy();l[...,:3]*=l[...,3:];return l
 def title(d): d.text((70,190),'RESIBO',font=ImageFont.truetype(FT,46),fill=(255,255,255,235),stroke_width=3,stroke_fill=(20,12,20,200));d.text((68,240),'EPISODE 1',font=ImageFont.truetype(FT,74),fill=(255,255,255,255),stroke_width=5,stroke_fill=(20,12,20,220))
-def endc(d): d.text((X/2,640),'EPISODE 2',font=ImageFont.truetype(FT,128),fill='#ffd23c',anchor='mm',stroke_width=11,stroke_fill='#120d14');d.text((X/2,752),'BUKAS NG UMAGA',font=ImageFont.truetype(FT,64),fill='#ffffff',anchor='mm',stroke_width=8,stroke_fill='#120d14')
+def endc(d): d.text((X/2,400),'EPISODE 2',font=ImageFont.truetype(FT,128),fill='#ffd23c',anchor='mm',stroke_width=11,stroke_fill='#120d14');d.text((X/2,512),'BUKAS NG UMAGA',font=ImageFont.truetype(FT,64),fill='#ffffff',anchor='mm',stroke_width=8,stroke_fill='#120d14')
 TI,EN=pre(layer(title)),pre(layer(endc))
 yy,xx=np.mgrid[0:Y,0:X].astype('f4');VIG=np.clip(1.06-.42*(((xx/X-.5)/.72)**2+((yy/Y-.47)/.80)**2)**1.25,.35,1.06)[...,None]
 GR=np.random.default_rng(1).normal(0,.011,(4,Y//1,X//1,1)).astype('f4')

@@ -31,7 +31,9 @@ class N:
             else: n.inputs[idx].default_value=v
         return n.outputs[0]
     def ramp(s,f,a,b): return s.math('DIVIDE',s.math('SUBTRACT',f,a),b-a,True)
-    def noise(s,co,scale,det=4,rough=.55): return s.add('ShaderNodeTexNoise',i={'Vector':co,'Scale':scale,'Detail':det,'Roughness':rough}).outputs[0]
+    def noise(s,co,scale,det=4,rough=.55):
+        det=min(det,3)
+        return s.add('ShaderNodeTexNoise',i={'Vector':co,'Scale':scale,'Detail':det,'Roughness':rough}).outputs[0]
 def mat(name,col=None,rough=.8,spec=.3,metal=0,kind=None,static=True,emit=0,bump=.0,col2=None,img=None,**o):
     if name in MATS: return MATS[name]
     m=D.materials.new(name);MATS[name]=m;m.use_nodes=True;g=N(m);g.n.clear()
@@ -76,7 +78,7 @@ def mat(name,col=None,rough=.8,spec=.3,metal=0,kind=None,static=True,emit=0,bump
     pr.inputs['Roughness'].default_value=rough;pr.inputs['Metallic'].default_value=metal;pr.inputs['Specular IOR Level'].default_value=spec
     if bump and h is not None:
         b=g.add('ShaderNodeBump',i={'Height':h,'Strength':bump,'Distance':.02});g.l.new(b.outputs[0],pr.inputs['Normal'])
-    out=g.add('ShaderNodeOutputMaterial');out.name='O';m['static']=static;m['emit']=emit
+    out=g.add('ShaderNodeOutputMaterial');out.name='O';m['static']=static;m['emit']=emit;m['bumpy']=int(kind in('asphalt','corr'));m['gloss']=1 if rough<=.5 else 0
     if emit:
         e=g.add('ShaderNodeEmission',i={'Strength':emit});e.name='E'
         if hasattr(base,'is_linked'): g.l.new(base,e.inputs[0])
@@ -96,6 +98,11 @@ def finalize(m,lm=None,sky=(.5,.55,.75),gnd=(.35,.28,.24),amb=1.,scale=8.):
         t=g.add('ShaderNodeTexImage',image=lm,interpolation='Linear',i={0:g.add('ShaderNodeUVMap',uv_map='LM').outputs[0]});light=t.outputs[0];k=scale
     else:
         nz=g.add('ShaderNodeSeparateXYZ',i={0:g.add('ShaderNodeNewGeometry').outputs['Normal']}).outputs[2];light=g.mix(g.math('ADD',g.math('MULTIPLY',nz,.5),.5),tuple(gnd)+(1,),tuple(sky)+(1,));k=amb
+    if not m.get('gloss'):
+        df=g.add('ShaderNodeBsdfDiffuse');g.l.new(alb,df.inputs[0])
+        if pr.inputs['Normal'].is_linked and m.get('bumpy'): g.l.new(pr.inputs['Normal'].links[0].from_socket,df.inputs['Normal'])
+        g.n.remove(pr);pr=df
+    elif pr.inputs['Normal'].is_linked: g.l.remove(pr.inputs['Normal'].links[0])
     e=g.add('ShaderNodeEmission',i={0:g.mix(1.,alb,light,'MULTIPLY'),'Strength':k});a=g.add('ShaderNodeAddShader',i={0:e.outputs[0],1:pr.outputs[0]});g.l.new(a.outputs[0],out.inputs[0])
 # ---------------- geometry ----------------
 def obj(name,me,m=None,coll=None):
@@ -200,3 +207,13 @@ def matcap(name,lo,mid,hi,spec=1.,rough=.25):
     r=g.add('ShaderNodeTexCoord').outputs['Reflection'];sp=g.add('ShaderNodeSeparateXYZ',i={0:r});z=g.math('ADD',sp.outputs[2],g.math('MULTIPLY',g.noise(g.add('ShaderNodeTexCoord').outputs['Object'],60,3),.12))
     z=g.math('ADD',z,g.math('MULTIPLY',sp.outputs[0],.35));c=g.mix(g.ramp(z,-.55,.12),rgb(lo),rgb(mid));c=g.mix(g.ramp(z,.10,.38),c,rgb(hi));c=g.mix(g.ramp(z,.55,.8),c,rgb(mid));e=g.add('ShaderNodeEmission',i={0:c})
     p=g.add('ShaderNodeBsdfPrincipled',i={'Base Color':rgb(mid),'Metallic':1.,'Roughness':rough});a=g.add('ShaderNodeAddShader',i={0:e.outputs[0],1:p.outputs[0]});g.add('ShaderNodeOutputMaterial',i={0:a.outputs[0]});return m
+
+def camera_only():
+    """bounce rays must see black: all bounced light already lives in the lightmap"""
+    for m in D.materials:
+        if m.get('camonly') or not m.node_tree or m.name.startswith('spr') or m.name=='blob': continue
+        g=N(m);o=next((n for n in g.n if n.type=='OUTPUT_MATERIAL'),None)
+        if not o or not o.inputs[0].is_linked: continue
+        src=o.inputs[0].links[0].from_socket;x=g.add('ShaderNodeMixShader',i={0:g.add('ShaderNodeLightPath').outputs['Is Camera Ray']});g.l.new(src,x.inputs[2]);g.l.new(x.outputs[0],o.inputs[0]);m['camonly']=1
+    w=bpy.context.scene.world;g=N(w);b=next(n for n in g.n if n.type=='BACKGROUND')
+    b.inputs['Strength'].default_value=b.inputs['Strength'].default_value;g.l.new(g.math('MULTIPLY',g.add('ShaderNodeLightPath').outputs['Is Camera Ray'],b.inputs['Strength'].default_value),b.inputs['Strength'])

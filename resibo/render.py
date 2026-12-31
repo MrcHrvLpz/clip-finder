@@ -8,9 +8,9 @@ SET=dict(s1a='day',s1b='day',s2a='day',s2b='day',s4='day',s5='day',s6='day',s7a=
 def setup(kind):
     MATS.clear();s=reset();s.render.threads_mode='FIXED';s.render.threads=TH;keys=[];sk=(.62,.66,.82);gd=(.50,.40,.32);amb=1.;tint=(1,1,1)
     if kind=='day':
-        street.build(False);sky('#2c6cc0','#86b6e2','#f6d9ae','#fff4e2','#c9bad0',.95,(-.62,-.62,.42),'#fff0c8');keys=[sun((-.62,-.62,.42),4.4,(1,.72,.42),.6)];tint=(1.03,.98,.91);amb=.95
+        street.build(False);sky('#2c6cc0','#86b6e2','#f6d9ae','#fff4e2','#c9bad0',.95,(-.62,-.62,.42),'#fff0c8',cov=.56);keys=[sun((-.60,-.62,.53),4.5,(1,.72,.42),.6)];tint=(1.03,.98,.91);amb=.95
     if kind=='dusk':
-        street.build(True);sky('#26307c','#7a68b4','#ff9f72','#ffb48e','#6d5a9c',.62,(-.55,-.80,.10),'#ff9a5a');keys=[sun((-.80,-.52,.19),1.7,(1,.46,.26),1.2)];amb=.60;tint=(.80,.74,.90);sk=(.50,.46,.78);gd=(.52,.34,.30)
+        street.build(True);sky('#26307c','#7a68b4','#ff9f72','#ffb48e','#6d5a9c',.70,(-.62,-.72,.12),'#ffa860',cov=.56);keys=[sun((-.80,-.52,.19),1.7,(1,.46,.26),1.2)];amb=.60;tint=(.80,.74,.90);sk=(.50,.46,.78);gd=(.52,.34,.30)
         lamp((-1.35,-7.7,5.8),260,(1,.70,.38),.4,'POINT');[lamp((x,-.25,2.6),9,(1,.70,.36),.12,'POINT') for x in(-1.6,1.6)];lamp((0,1.7,2.6),34,(1,.72,.42),.9,tgt=(0,1.7,0))
     if kind=='station': rooms.station();sky('#9fc4e8','#cfe4f2','#f0f4f4','#ffffff','#dddddd',.35);lamp((-.6,-2.6,2.3),60,(.78,.92,1),1.6,tgt=(0,2,1));k=lamp((.9,-.6,2.75),26,(.86,.96,1),.5,tgt=(-.2,2.2,.8));keys=[k];amb=.8;sk=(.8,.95,1);gd=(.4,.5,.6);tint=(.88,.96,1.0)
     if kind=='sala': rooms.sala();sky('#101522','#101522','#101522','#101522','#101522',.1);lamp((2.15,2.85,1.52),72,(1,.62,.28),.18,'POINT');lamp((-1,-2.5,2.6),75,(1,.76,.52),1.4,tgt=(0,2,.4));k=lamp((1.9,1.0,2.3),34,(1,.66,.34),.22,tgt=(0,2.0,.4));keys=[k];amb=.55;sk=(1,.8,.6);gd=(.6,.35,.25);tint=(1.0,.86,.70)
@@ -26,7 +26,7 @@ def setup(kind):
     for l in [o for o in D.objects if o.type=='LIGHT' and o not in keys]:
         if kind!='cut': D.objects.remove(l)
     c=s.cycles;c.samples=SPP;c.use_adaptive_sampling=False;c.use_denoising=False;c.max_bounces=0;c.diffuse_bounces=c.glossy_bounces=c.transmission_bounces=0;c.transparent_max_bounces=12;c.pixel_filter_type='BLACKMAN_HARRIS';c.filter_width=1.4;c.seed=3
-    s.world.cycles.sampling_method='NONE';s.render.use_persistent_data=True;s.render.resolution_x=int(1080*SCALE);s.render.resolution_y=int(1920*SCALE);s.render.image_settings.file_format='PNG';s.render.image_settings.color_depth='8';s.render.image_settings.compression=20
+    c.use_light_tree=False;c.use_guiding=False;s.world.cycles.sampling_method='NONE';s.render.use_persistent_data=True;s.render.resolution_x=int(1080*SCALE);s.render.resolution_y=int(1920*SCALE);s.render.image_settings.file_format='PNG';s.render.image_settings.color_depth='8';s.render.image_settings.compression=20
     return s,tint
 G={}
 def dyn(kind):
@@ -61,7 +61,7 @@ def ball3(p,r,m):
     bpy.ops.mesh.primitive_uv_sphere_add(radius=r,location=p,segments=24,ring_count=16);o=bpy.context.object;o.data.materials.append(m);[setattr(q,'use_smooth',True) for q in o.data.polygons];return o
 def sprite_mat(name,tint,shadow=False):
     m=D.materials.new(name);m.use_nodes=True;g=N(m);g.n.clear();t=g.add('ShaderNodeTexImage',interpolation='Linear',extension='CLIP',i={0:g.add('ShaderNodeUVMap',uv_map='UVMap').outputs[0]});t.name='T'
-    tr=g.add('ShaderNodeBsdfTransparent');e=g.add('ShaderNodeEmission',i={0:g.mix(1.,t.outputs[0],tuple(tint)+(1,),'MULTIPLY')});mx=g.add('ShaderNodeMixShader',i={0:t.outputs[1],1:tr.outputs[0],2:e.outputs[0]});g.add('ShaderNodeOutputMaterial',i={0:mx.outputs[0]});return m,t
+    tr=g.add('ShaderNodeBsdfTransparent');e=g.add('ShaderNodeEmission',i={0:g.mix(1.,t.outputs[0],tuple(tint)+(1,),'MULTIPLY'),'Strength':g.add('ShaderNodeLightPath').outputs['Is Camera Ray']});mx=g.add('ShaderNodeMixShader',i={0:t.outputs[1],1:tr.outputs[0],2:e.outputs[0]});g.add('ShaderNodeOutputMaterial',i={0:mx.outputs[0]});return m,t
 def blob_mat():
     m=D.materials.new('blob');m.use_nodes=True;g=N(m);g.n.clear();uv=g.add('ShaderNodeUVMap',uv_map='UVMap').outputs[0];r=g.add('ShaderNodeVectorMath',operation='DISTANCE',i={0:uv,1:(.5,.5,0)}).outputs['Value'];a=g.math('MULTIPLY',g.math('POWER',g.math('SUBTRACT',1,g.ramp(r,.0,.5)),1.6),.62)
     g.add('ShaderNodeOutputMaterial',i={0:g.add('ShaderNodeMixShader',i={0:a,1:g.add('ShaderNodeBsdfTransparent').outputs[0],2:g.add('ShaderNodeEmission',i={0:rgb('#140d16')}).outputs[0]}).outputs[0]});return m
@@ -74,6 +74,7 @@ def run():
         cam=camera();keysun=D.objects.get('KEY') or next((o for o in D.objects if o.type=='LIGHT'),None);sp=[]
         for k in range(2):
             m,t=sprite_mat('spr%d'%k,tint);o=plane((0,0,0),(.7,0,0),(0,0,1.025),m,'spr');o.visible_shadow=False;c=plane((0,0,0),(.7,0,0),(0,0,1.025),m,'shd');c.visible_camera=False;b=plane((0,0,0),(.36,0,0),(0,.13,0),blob_mat(),'blob');b.visible_shadow=False;sp.append((o,c,t,b))
+        camera_only()
         for sh in shots:
             a,b=F.shots[sh];fr=list(range(a,b)) if MODE=='all' else [a+int((b-a-1)*q/max(1,int(MODE)-1)) for q in range(int(MODE))];fr=[f for i,f in enumerate(fr) if i%int(WK[1])==int(WK[0])];od=f"{W}/{os.environ.get('OUT','fr')}/{sh}";os.makedirs(od,exist_ok=True)
             for f in fr:
@@ -91,6 +92,7 @@ def run():
                         d=(keysun.matrix_world.to_quaternion() if keysun.data.type!='SUN' else keysun.rotation_quaternion)@Vector((0,0,1)) if keysun.data.type=='SUN' else (keysun.location-pos);c.scale=(sc,)*3;c.rotation_euler=(0,0,math.atan2(d.x,-d.y));c.location=pos+Vector((0,0,h))
                         # mirror so the shadow keeps the same left/right as the puppet
                     bl.location=(pos.x,pos.y,max(.006,pos.z+.006));bl.rotation_euler=(0,0,yaw);bl.hide_render=sh=='s11'
+                for m in D.materials: m.cycles.emission_sampling='NONE'
                 s.render.filepath=fn;t1=time.time();bpy.ops.render.render(write_still=True);print(sh,f,round(time.time()-t1,2),flush=True)
 def state(kind,sh,t,T,d):
     if kind in('day','dusk'):

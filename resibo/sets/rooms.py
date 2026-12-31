@@ -64,7 +64,7 @@ def receipt_tex(path,month,amt,no):
     st=Image.new('RGBA',(360,170),(0,0,0,0));q=ImageDraw.Draw(st);q.rounded_rectangle((8,8,352,162),18,outline='#c9252d',width=12);q.text((180,86),'PAID',font=F(108),fill='#c9252d',anchor='mm');a=np.array(st);n=np.random.default_rng(no).random((170,360));a[...,3]=(a[...,3]*(n>.10)*.9).astype('u1');st=Image.fromarray(a).rotate(13,expand=True,resample=Image.BICUBIC);im.paste(st,(262,470),st);im.save(path);return path
 MONTHS=[('ENERO','4,500'),('PEBRERO','4,500'),('MARSO','4,500'),('ABRIL','4,500'),('MAYO','4,500'),('HUNYO','4,500')]
 def tin_table():
-    wd=mat('twd','#7a4a2c',.5,.4,kind='wood',col2='#4a2813',axis='X',bump=.12);bl=mat('tinb','#1f4fa0',.35,.6);gd=mat('ting','#e2b54a',.35,.6);ins=mat('tini','#b9bec6',.35,.6);dk=mat('tdk','#241a1c')
+    wd=mat('twd','#7a4a2c',.5,.4,kind='wood',col2='#4a2813',axis='X',bump=.12);bl=mat('tinb','#1f4fa0',.35,.6);gd=mat('ting','#e2b54a',.35,.6);ins=mat('tini','#b9bec6',.35,.6,static=False);dk=mat('tdk','#241a1c')
     box(-1.6,1.6,-1.4,1.4,-.06,0,wd);[box(-1.6,1.6,-1.4+i*.35-.003,-1.4+i*.35+.003,-.01,.0006,dk) for i in range(1,8)]
     # biscuit tin (wall ring, floor, rolled rims) and its lid
     cyl((-.02,.40,.004),.215,.008,ins,seg=48)

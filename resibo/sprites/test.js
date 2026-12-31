@@ -1,0 +1,6 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:2100,height:1000}});await p.goto('file://'+__dirname+'/page.html');
+await p.evaluate(async()=>{await document.fonts.load('20px "Archivo Black"');document.body.style.cssText='margin:0;background:#8a9ab5';k.remove();
+const T=[['maya',{yaw:.5,brow:.6,mouth:{o:0,c:-.7},pack:1},{side:-1}],['maya',{yaw:-.4,open:1.25,raise:1,mouth:{o:.8,r:1},pupil:18,handL:[330,900],handR:[1070,900]},{side:-1,rim:.8}],['maya',{yaw:.3,brow:-.8,mouth:{o:0,c:.8},propR:'receipts',handR:[1010,900],propL:'bag'},{}],['maya',{back:1},{}],
+['berto',{yaw:-.35,brow:-.8,open:.8,cross:1,mouth:{o:0,c:-.6}},{side:-1}],['berto',{yaw:.4,brow:-.5,mouth:{o:.6,c:.5},propL:'key',handL:[380,860]},{}],['berto',{yaw:0,brow:-1,mouth:{o:.8,w:1.1,grit:1},handL:[330,560],handR:[1040,700]},{side:-1}],['berto',{yaw:.3,legs:'sit',mouth:{o:.35,c:1},propR:'cash',handR:[900,960]},{}]];
+T.forEach(t=>{const q=document.createElement('canvas');q.width=520;q.height=760;q.style.height='500px';const x=q.getContext('2d');drawPuppet(x,t[0],t[1],t[2],.371);document.body.append(q)})});
+await p.screenshot({path:process.argv[2]});await b.close()})()

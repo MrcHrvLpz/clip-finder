@@ -190,14 +190,14 @@ def lamp(p,energy,col,size=.3,kind='AREA',tgt=None,name='LAMP'):
     o=D.objects.new(name,l);bpy.context.scene.collection.objects.link(o);o.location=p
     if tgt: o.rotation_mode='QUATERNION';o.rotation_quaternion=(Vector(p)-Vector(tgt)).to_track_quat('Z','Y')
     return o
-def sky(top,mid,hor,cloud,cloudlo,strength=1.,sunpos=None,suncol=None,cov=.5,seed=0.):
+def sky(top,mid,hor,cloud,cloudlo,strength=1.,sunpos=None,suncol=None,cov=.5,seed=0.,glow=.8):
     w=D.worlds.new('SKY');bpy.context.scene.world=w;w.use_nodes=True;g=N(w);g.n.clear();dv=g.add('ShaderNodeTexCoord').outputs['Generated'];sp=g.add('ShaderNodeSeparateXYZ',i={0:dv});z=sp.outputs[2]
     c=g.mix(g.ramp(z,-.02,.22),rgb(hor),rgb(mid));c=g.mix(g.ramp(z,.18,.75),c,rgb(top))
     zz=g.math('ADD',g.math('MAXIMUM',z,0),.16);pv=g.add('ShaderNodeCombineXYZ',i={0:g.math('DIVIDE',sp.outputs[0],zz),1:g.math('DIVIDE',sp.outputs[1],zz),2:seed}).outputs[0]
     n=g.noise(pv,.95,7,.56);n2=g.noise(g.add('ShaderNodeVectorMath',operation='ADD',i={0:pv,1:(.10,.12,.05)}).outputs[0],.95,5,.5)
     a=g.math('MULTIPLY',g.ramp(n,1-cov-.03,1-cov+.20),g.ramp(z,.0,.16));shade=g.ramp(g.math('SUBTRACT',n,n2),-.10,.10);c=g.mix(g.math('MULTIPLY',a,.92),c,g.mix(shade,rgb(cloudlo),rgb(cloud)))
     if sunpos:
-        d=g.add('ShaderNodeVectorMath',operation='DOT_PRODUCT',i={0:g.add('ShaderNodeVectorMath',operation='NORMALIZE',i={0:dv}).outputs[0],1:Vector(sunpos).normalized()}).outputs['Value'];gl=g.math('POWER',g.math('MAXIMUM',d,0),26);c=g.mix(g.math('MULTIPLY',gl,.8),c,rgb(suncol));c=g.mix(g.math('POWER',g.math('MAXIMUM',d,0),900),c,(3,2.4,1.6,1))
+        d=g.add('ShaderNodeVectorMath',operation='DOT_PRODUCT',i={0:g.add('ShaderNodeVectorMath',operation='NORMALIZE',i={0:dv}).outputs[0],1:Vector(sunpos).normalized()}).outputs['Value'];gl=g.math('POWER',g.math('MAXIMUM',d,0),26);c=g.mix(g.math('MULTIPLY',gl,glow),c,rgb(suncol));c=g.mix(g.math('POWER',g.math('MAXIMUM',d,0),900),c,(3,2.4,1.6,1))
     b=g.add('ShaderNodeBackground',i={0:c,'Strength':strength});o=g.add('ShaderNodeOutputWorld',i={0:b.outputs[0]});return w
 
 def matcap(name,lo,mid,hi,spec=1.,rough=.25):

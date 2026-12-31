@@ -8,9 +8,9 @@ SET=dict(s1a='day',s1b='day',s2a='day',s2b='day',s4='day',s5='day',s6='day',s7a=
 def setup(kind):
     MATS.clear();s=reset();s.render.threads_mode='FIXED';s.render.threads=TH;keys=[];sk=(.62,.66,.82);gd=(.50,.40,.32);amb=1.;tint=(1,1,1)
     if kind=='day':
-        street.build(False);sky('#2c6cc0','#86b6e2','#f6d9ae','#fff4e2','#c9bad0',.95,(-.62,-.62,.42),'#fff0c8',cov=.56);keys=[sun((-.60,-.62,.53),4.5,(1,.72,.42),.6)];tint=(1.03,.98,.91);amb=.95
+        street.build(False);sky('#2c6cc0','#86b6e2','#f6d9ae','#fff4e2','#c9bad0',.95,(-.62,-.62,.42),'#ffe9b8',cov=.56,glow=.42);keys=[sun((-.60,-.62,.53),4.5,(1,.72,.42),.6)];tint=(1.03,.98,.91);amb=.95
     if kind=='dusk':
-        street.build(True);sky('#26307c','#7a68b4','#ff9f72','#ffb48e','#6d5a9c',.70,(-.62,-.72,.12),'#ffa860',cov=.56);keys=[sun((-.80,-.52,.19),1.7,(1,.46,.26),1.2)];amb=.60;tint=(.80,.74,.90);sk=(.50,.46,.78);gd=(.52,.34,.30)
+        street.build(True);sky('#26307c','#7a68b4','#ff9f72','#ffb48e','#6d5a9c',.70,(-.62,-.72,.12),'#ffa860',cov=.56);keys=[sun((-.80,-.52,.19),1.7,(1,.46,.26),1.2)];amb=.60;tint=(.90,.78,.84);sk=(.50,.46,.78);gd=(.52,.34,.30)
         lamp((-1.35,-7.7,5.8),260,(1,.70,.38),.4,'POINT');[lamp((x,-.25,2.6),9,(1,.70,.36),.12,'POINT') for x in(-1.6,1.6)];lamp((0,1.7,2.6),34,(1,.72,.42),.9,tgt=(0,1.7,0))
     if kind=='station': rooms.station();sky('#9fc4e8','#cfe4f2','#f0f4f4','#ffffff','#dddddd',.35);lamp((-.6,-2.6,2.3),60,(.78,.92,1),1.6,tgt=(0,2,1));k=lamp((.9,-.6,2.75),26,(.86,.96,1),.5,tgt=(-.2,2.2,.8));keys=[k];amb=.8;sk=(.8,.95,1);gd=(.4,.5,.6);tint=(.88,.96,1.0)
     if kind=='sala': rooms.sala();sky('#101522','#101522','#101522','#101522','#101522',.1);lamp((2.15,2.85,1.52),72,(1,.62,.28),.18,'POINT');lamp((-1,-2.5,2.6),75,(1,.76,.52),1.4,tgt=(0,2,.4));k=lamp((1.9,1.0,2.3),34,(1,.66,.34),.22,tgt=(0,2.0,.4));keys=[k];amb=.55;sk=(1,.8,.6);gd=(.6,.35,.25);tint=(1.0,.86,.70)
@@ -40,14 +40,14 @@ def dyn(kind):
         kb=matcap('keym','#6a4a10','#e0ac3e','#fff2c0');key=join([cyl((0,0,-.030),.0055,.075,kb),box(-.0045,.0045,-.002,.002,-.008,.008,kb),box(0,.012,-.002,.002,-.004,.004,kb),box(0,.010,-.002,.002,-.016,-.010,kb),cyl((0,0,-.082),.021,.006,kb,axis='Y',seg=24)],'key');G['key']=key
         if kind=='dusk':
             # dark room frame for the neighbour's point of view
-            bk=mat('room','#120d14',.9,.05,static=False);y=-9.75
-            for a in((-6,6,2.98,5),(-6,6,-1,1.22),(-6,1.72,1.2,3),(3.02,8,1.2,3)): box(a[0],a[1],y-.05,y,a[2],a[3],bk)
-            for q in(2.05,2.38,2.71): box(q-.012,q+.012,y-.02,y+.02,1.2,3,bk)
-            for q in(1.75,2.42): box(1.7,3.04,y-.02,y+.02,q-.012,q+.012,bk)
-            cu=mat('curt2','#5b4152',.95,.05,static=False);cs=[]
-            for i in range(9): cs.append(cyl((1.70+i*.035,y-.10,2.1),.026,1.9,cu,seg=12))
-            for i in range(6): cs.append(cyl((2.88+i*.035,y-.10,2.1),.026,1.9,cu,seg=12))
-            G['roomobjs']=[o for o in D.objects if o.name.startswith(('box','cyl')) and o.data.materials[0].name in('room','curt2')]
+            bk=mat('room','#1a121c',.9,.05,static=False);cu=mat('curt2','#6a4a5c',.95,.05,static=False);gh=mat('lola','#5d5668',.9,.1,static=False,kind='mottle',col2='#37313f',s=40);sk_=mat('lolas','#4a2f30',.9,.1,static=False);n0=set(D.objects);y=-8.10;cx,cz=2.24,2.235
+            for x0,x1,z0,z1 in((-1,1,.215,1),(-1,1,-1,-.20),(-1,-.118,-1,1),(.118,1,-1,1)): box(cx+x0,cx+x1,y-.012,y+.012,cz+z0,cz+z1,bk)
+            for q in(-.045,.040): box(cx+q-.0035,cx+q+.0035,y-.005,y+.005,cz-.22,cz+.22,bk)
+            for q in(-.06,.085): box(cx-.12,cx+.12,y-.005,y+.005,cz+q-.0035,cz+q+.0035,bk)
+            for i in range(7): cyl((cx+.082+i*.0095,y-.03,cz),.007,.46,cu,seg=10)
+            for i in range(3): cyl((cx-.120+i*.0095,y-.03,cz),.007,.46,cu,seg=10)
+            ball3((cx-.068,y-.16,cz-.090),.047,gh);ball3((cx-.070,y-.175,cz-.036),.020,gh);ball3((cx-.022,y-.165,cz-.100),.009,sk_);box(cx-.135,cx-.005,y-.20,y-.12,cz-.30,cz-.133,sk_,bev=.03)
+            G['roomobjs']=[o for o in D.objects if o not in n0]
     if kind=='station':
         wm=mat('stream','#bfeaff',emit=1.15,static=False);G['stream']=cyl((-.35,1.22,1.36),.012,.2,wm,seg=12);j=mat('jugc','#5db0ee',.2,.8,static=False);cp=mat('cap');G['jug']=[];n0=set(D.objects);rooms.jug(-.35,1.20,.93,j,cp,.95);G['jugo']=join([o for o in D.objects if o not in n0],'jugfill');G['cap']=None
         G['level']=cyl((-.35,1.065,1.08),.001,.001,wm,seg=8)
@@ -100,7 +100,7 @@ def state(kind,sh,t,T,d):
         if sh in('s1b','s5','s7b','s8'): op=1.9
         if sh=='s9': op=1.75*(1-ss(d-.42,d-.02,t)**1.6)+.0
         G['gl'].rotation_euler=(0,0,op);G['gr'].rotation_euler=(0,0,-op)
-        cl=op<.01;[setattr(G[k],'hide_render',not cl) for k in('bolt','lock')];hand=sh=='s1a';[setattr(G[k],'hide_render',not hand) for k in('arm','arm2','key')]
+        cl=op<.01 and sh!='s9';[setattr(G[k],'hide_render',not cl) for k in('bolt','lock')];hand=sh=='s1a';[setattr(G[k],'hide_render',not hand) for k in('arm','arm2','key')]
         if hand:
             j=sway(t,5.2)*ss(.25,.4,t)*(1-ss(1.15,1.3,t));ins=ss(.0,.28,t)*.02-.022*ss(1.2,1.4,t);G['key'].location=(.0,-.108,1.10-.012+ins);G['key'].rotation_euler=(0,0,.5+.9*j);G['arm'].location=(-.072+.006*j,.075,-.060+ins-.004*abs(j));G['lock'].rotation_euler=(.03*j,.06*j,.12+.10*j);G['arm2'].location=(.018,.0,.0)
         for o in G.get('roomobjs',[]): o.hide_render=sh!='s7a'
